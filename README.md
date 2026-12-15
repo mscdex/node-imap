@@ -556,6 +556,8 @@ Connection Instance Methods
 
     * **Note 2:** By default, all criterion are ANDed together. You can use the special 'OR' on **two** criterion to find messages matching either search criteria (see example below).
 
+    * **Note 3:** An empty `criteria` array is treated the same as [ 'ALL' ] (e.g. `conn.search([], callback)` sends `UID SEARCH ALL`). This also applies to the `searchCriteria` of esearch(), sort() and thread().
+
   `criteria` examples:
 
     * Unread messages since April 20, 2010: [ 'UNSEEN', ['SINCE', 'April 20, 2010'] ]
