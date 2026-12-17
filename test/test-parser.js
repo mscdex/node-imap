@@ -335,6 +335,71 @@ var CR = '\r', LF = '\n', CRLF = CR + LF;
               ],
     what: 'Untagged FETCH with non-body literal (split CRLF)'
   },
+  { source: ['* 12 FETCH (RFC822.TEXT {0}', CRLF, ')', CRLF],
+    expected: [ { type: 'fetch',
+                  num: 12,
+                  textCode: undefined,
+                  text: {
+                    'rfc822.text': ''
+                  }
+                }
+              ],
+    what: 'Untagged FETCH with zero-length non-body literal'
+  },
+  { source: ['* 12 FETCH (RFC822.TEXT {0', '}', CRLF, ')', CRLF],
+    expected: [ { type: 'fetch',
+                  num: 12,
+                  textCode: undefined,
+                  text: {
+                    'rfc822.text': ''
+                  }
+                }
+              ],
+    what: 'Untagged FETCH with zero-length non-body literal (length split)'
+  },
+  { source: ['* 12 FETCH (RFC822.HEADER {0}', CRLF,
+             ' INTERNALDATE {26}', CRLF,
+             '17-Jul-1996 02:44:25 -0700)', CRLF],
+    expected: [ { type: 'fetch',
+                  num: 12,
+                  textCode: undefined,
+                  text: {
+                    'rfc822.header': '',
+                    internaldate: new Date('17-Jul-1996 02:44:25 -0700')
+                  }
+                }
+              ],
+    what: 'Untagged FETCH with zero-length and non-empty non-body literals'
+  },
+  { source: ['* 12 FETCH (INTERNALDATE {26}', CRLF,
+             '17-Jul-1996 02:44:25 -0700 RFC822.TEXT {0}', CRLF,
+             ' FLAGS (\\Seen))', CRLF],
+    expected: [ { type: 'fetch',
+                  num: 12,
+                  textCode: undefined,
+                  text: {
+                    internaldate: new Date('17-Jul-1996 02:44:25 -0700'),
+                    'rfc822.text': '',
+                    flags: [ '\\Seen' ]
+                  }
+                }
+              ],
+    what: 'Untagged FETCH with non-empty and zero-length non-body literals'
+  },
+  { source: ['* 12 FETCH (BODY[TEXT] {0}', CRLF, ')', CRLF],
+    expected: [ { seqno: 12,
+                  which: 'TEXT',
+                  size: 0
+                },
+                { type: 'fetch',
+                  num: 12,
+                  textCode: undefined,
+                  text: {}
+                }
+              ],
+    bodySHA1s: ['da39a3ee5e6b4b0d3255bfef95601890afd80709'],
+    what: 'Untagged FETCH (zero-length body)'
+  },
   { source: ['* 12 FETCH (FLAGS (\\Seen)',
              ' INTERNALDATE "17-Jul-1996 02:44:25 -0700"',
              ' RFC822.SIZE 4286',
@@ -477,6 +542,30 @@ var CR = '\r', LF = '\n', CRLF = CR + LF;
                 }
               ],
     what: 'Tagged OK (no text code, no text)'
+  },
+  { source: ['A1 OK [ALERT {5}', CRLF, 'hello] done', CRLF],
+    expected: [ { type: 'ok',
+                  tagnum: 1,
+                  textCode: {
+                    key: 'ALERT',
+                    val: 'hello'
+                  },
+                  text: 'done'
+                }
+              ],
+    what: 'Tagged OK with literal in text code'
+  },
+  { source: ['A1 NO [ALERT {0}', CRLF, '] some text', CRLF],
+    expected: [ { type: 'no',
+                  tagnum: 1,
+                  textCode: {
+                    key: 'ALERT',
+                    val: ''
+                  },
+                  text: 'some text'
+                }
+              ],
+    what: 'Tagged NO with zero-length literal in text code'
   },
 ].forEach(function(v) {
   var ss = new require('stream').Readable(), p, result = [];
